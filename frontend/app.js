@@ -340,8 +340,11 @@ async function boot() {
     onStatusChange: (s) => { bootStatus = s; renderAuthScreen(); },
   });
   bootStatus = null;
+  // Re-render unconditionally: the auth screen still holds the
+  // "Checking..." markup from above, and every path below that lands on
+  // showScreen('auth') would otherwise leave the user stuck on it.
+  renderAuthScreen(); // also picks up the "backend unreachable" notice when backendReachable is false
   if (!backendReachable) {
-    renderAuthScreen(); // re-render with the "backend unreachable" notice now that we know
     showScreen('auth');
     return;
   }

@@ -24,6 +24,15 @@ class Settings(BaseSettings):
     OBJECT_STORAGE_KEY: str = ""
     OBJECT_STORAGE_SECRET: str = ""
     CORS_ORIGINS: list[str] = ["http://localhost:5500", "http://127.0.0.1:5500"]
+    # Also accept any localhost / private-LAN origin on any port, so the
+    # static frontend works from `python3 -m http.server <any port>` or a
+    # phone hitting http://192.168.x.x:<port> — not just the two exact
+    # origins above. Without this the browser blocks /health on CORS and
+    # boot() sits on "Waking Around's server…" forever.
+    CORS_ORIGIN_REGEX: str = (
+        r"^https?://(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+"
+        r"|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$"
+    )
     DEFAULT_CITY: str = "Vilnius"
 
     # --- Email verification ---

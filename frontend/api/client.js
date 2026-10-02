@@ -21,20 +21,21 @@
 // httpOnly refresh-token cookie issued by the backend) is the normal
 // choice; adapt `TokenStore` below if you go that route.
 
-const LOCAL_HOSTNAMES = new Set(["", "localhost", "127.0.0.1"]);
-const LOCAL_API_BASE = "http://localhost:8000";
+export const LOCAL_API_BASE = "http://localhost:8000";
 const PRODUCTION_API_BASE = "https://around-1ouj.onrender.com";
 
 function withoutTrailingSlash(url) {
   return url.replace(/\/+$/, "");
 }
 
-export function resolveApiBase({ hostname, configuredBase } = {}) {
+export function resolveApiBase({ configuredBase } = {}) {
   const configured = configuredBase ?? window.AROUND_API_BASE;
   if (configured) return withoutTrailingSlash(configured);
 
-  const currentHostname = hostname ?? window.location.hostname;
-  return LOCAL_HOSTNAMES.has(currentHostname) ? LOCAL_API_BASE : PRODUCTION_API_BASE;
+  // Always talk to the Render backend by default, even when the frontend is
+  // served locally. Set window.AROUND_API_BASE = LOCAL_API_BASE to use a
+  // backend running on this machine instead.
+  return PRODUCTION_API_BASE;
 }
 
 export const API_BASE = resolveApiBase();
